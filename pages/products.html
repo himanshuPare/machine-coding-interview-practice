@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>test</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <nav id="navBarId">
+      <a href="/index.html">Home</a>
+    </nav>
+    <h3>Himanshu Pare</h3>
+    <div id="productList"></div>
+    <script>
+      const productList = document.getElementById('productList');
+      const ApiUrl = 'https://fakestoreapi.com/carts/2';
+      async function onLoadData() {
+        const fechProductLsitJson = await fetch(ApiUrl);
+        const productListRes = await fechProductLsitJson.json();
+        console.log('productListRes -:', productListRes);
+        const productList = productListRes.products;
+        console.log('productListRes -:', productList);
+
+        const productDetailApiPromisArray = productList.map((product) =>
+          getProductDetailById(product.productId)
+        );
+
+        const productDetaillist = await Promise.all(
+          productDetailApiPromisArray
+        );
+        console.log('productListRes -:', productDetaillist);
+        productDetaillist.map((o) => createProductCard(o));
+      }
+
+      async function getProductDetailById(id) {
+        const APIUrl = `https://fakestoreapi.com/products/${id}`;
+        const fetchProductDetailJson = await fetch(APIUrl);
+        const productDetailData = await fetchProductDetailJson.json();
+        console.log('productListRes -:', productDetailData);
+        return productDetailData;
+      }
+
+      function createProductCard({ title, image, price }) {
+        //product title, price, and image
+        const cardDiv = document.createElement('div');
+        cardDiv.className = 'productCard';
+        cardDiv.innerHTML = `
+        <div><img width="100px" src="${image}" load="Lazy"/></div>
+        <div>${title}</div>
+        <div>${price}</div>`;
+        productList.appendChild(cardDiv);
+      }
+
+      onLoadData();
+    </script>
+  </body>
+</html>

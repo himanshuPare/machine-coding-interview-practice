@@ -1,0 +1,38 @@
+<!-- 3. Debounced Search UI
+Input field to search items (e.g., via API like GitHub Users or PokeAPI)
+
+Add debounce (e.g., 300ms)
+
+Show results list below
+
+Highlight search keyword in results -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pokémon Viewer</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <nav id="navBarId">
+      <a href="/index.html">Home</a>
+    </nav>
+    <header>
+      <h1>Pokémon Search</h1>
+      <a href="https://rickandmortyapi.com/api/character/?name=ein">API URL</a>
+    </header>
+
+    <main>
+      <div>
+        <label for="searchPokemon">search</label>
+        <input type="text" name="searchPokemon" id="searchPokemon" />
+      </div>
+
+      <div id="searchPokemondetailDiv"></div>
+    </main>
+
+    <script src="./searchBarWithApi.js"></script>
+  </body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pokémon Viewer</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <nav id="navBarId">
+      <a href="/index.html">Home</a>
+    </nav>
+    <header>
+      <h1>Pokémon Viewer</h1>
+    </header>
+
+    <main>
+      <label for="pokemon-select">Choose a Pokémon:</label>
+      <select id="pokemon-select">
+        <option value="">--Select a Pokémon--</option>
+      </select>
+      <div id="pokemon-details" class="pokemon-container"></div>
+    </main>
+
+    <footer>
+      <p>&copy; 2025 Pokémon Viewer</p>
+    </footer>
+
+    <script>
+      const apiUrl = 'https://pokeapi.co/api/v2/pokemon?limit=100';
+      const selectElement = document.getElementById('pokemon-select');
+      const detailsElement = document.getElementById('pokemon-details');
+      const cache = new Map();
+
+      // Fetch and populate Pokémon names
+      async function loadPokemonList() {
+        try {
+          const res = await fetch(apiUrl);
+          const data = await res.json();
+          data.results.forEach((pokemon) => {
+            const option = document.createElement('option');
+            option.value = pokemon.name;
+            option.textContent = capitalize(pokemon.name);
+            selectElement.appendChild(option);
+          });
+        } catch (err) {
+          console.error('Failed to fetch Pokémon list:', err);
+        }
+      }
+
+      // On selection change
+      selectElement.addEventListener('change', async (event) => {
+        const name = event.target.value;
+        if (!name) return;
+
+        if (cache.has(name)) {
+          displayPokemon(cache.get(name));
+        } else {
+          try {
+            detailsElement.innerHTML = '<p class="loading">Loading...</p>';
+            const res = await fetch(
+              `https://pokeapi.co/api/v2/pokemon/${name}`
+            );
+            const data = await res.json();
+            cache.set(name, data);
+            displayPokemon(data);
+          } catch (err) {
+            console.error('Error fetching Pokémon:', err);
+          }
+        }
+      });
+
+      // Render Pokémon details
+      function displayPokemon(pokemon) {
+        detailsElement.innerHTML = `
+        <img src="${pokemon.sprites.front_default}" alt="${pokemon.name}" />
+        <div class="pokemon-details">
+          <h2>${capitalize(pokemon.name)}</h2>
+          <p><strong>Height:</strong> ${pokemon.height}</p>
+          <p><strong>Weight:</strong> ${pokemon.weight}</p>
+          <p><strong>Types:</strong> ${pokemon.types
+            .map((t) => t.type.name)
+            .join(', ')}</p>
+        </div>
+      `;
+      }
+
+      // Capitalize helper
+      function capitalize(str) {
+        return str.charAt(0).toUpperCase() + str.slice(1);
+      }
+
+      // Initial load
+      loadPokemonList();
+    </script>
+  </body>
+</html>
